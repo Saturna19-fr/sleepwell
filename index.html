@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cycles">
+<meta name="theme-color" content="#0B1026">
+<title>Cycles — réveil en sommeil léger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --nuit:#0B1026;
+  --ardoise:#161F3E;
+  --ardoise-2:#1E2A52;
+  --lune:#F5C86B;
+  --lueur:#E9E6F2;
+  --pale:#8FA3D9;
+  --vert:#8FD9A8;
+  --r:18px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-size:16px}
+body{
+  font-family:'Instrument Sans',system-ui,sans-serif;
+  background:var(--nuit);
+  color:var(--lueur);
+  min-height:100vh;
+  min-height:100dvh;
+  padding:calc(env(safe-area-inset-top) + 28px) 20px calc(env(safe-area-inset-bottom) + 32px);
+  max-width:520px;margin:0 auto;
+  background-image:radial-gradient(ellipse 120% 60% at 50% -10%, #1B2447 0%, var(--nuit) 60%);
+}
+/* étoiles discrètes */
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    radial-gradient(1px 1px at 12% 8%, rgba(233,230,242,.5) 50%, transparent 51%),
+    radial-gradient(1px 1px at 78% 5%, rgba(233,230,242,.35) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 55% 12%, rgba(245,200,107,.4) 50%, transparent 51%),
+    radial-gradient(1px 1px at 32% 16%, rgba(233,230,242,.3) 50%, transparent 51%),
+    radial-gradient(1px 1px at 90% 14%, rgba(233,230,242,.4) 50%, transparent 51%);
+}
+main{position:relative;z-index:1}
+header{margin-bottom:26px}
+.eyebrow{
+  font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--pale);margin-bottom:8px;font-weight:500;
+}
+h1{
+  font-family:'Young Serif',serif;font-weight:400;
+  font-size:1.9rem;line-height:1.15;color:var(--lueur);
+}
+h1 em{font-style:normal;color:var(--lune)}
+.sub{color:var(--pale);font-size:.9rem;margin-top:10px;line-height:1.5}
+
+/* bascule de mode */
+.mode{
+  display:grid;grid-template-columns:1fr 1fr;gap:6px;
+  background:var(--ardoise);border-radius:calc(var(--r) - 4px);
+  padding:6px;margin-bottom:20px;
+}
+.mode button{
+  border:0;background:transparent;color:var(--pale);
+  font-family:inherit;font-size:.88rem;font-weight:500;
+  padding:12px 8px;border-radius:12px;cursor:pointer;
+  transition:background .2s,color .2s;
+}
+.mode button.actif{background:var(--ardoise-2);color:var(--lueur);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+
+/* entrée heure */
+.saisie{
+  background:var(--ardoise);border-radius:var(--r);
+  padding:20px;margin-bottom:14px;
+}
+.saisie label{display:block;font-size:.8rem;color:var(--pale);margin-bottom:10px;font-weight:500}
+.ligne-heure{display:flex;align-items:center;gap:12px}
+input[type="time"]{
+  flex:1;background:var(--nuit);border:1px solid #2A3560;
+  border-radius:12px;color:var(--lueur);
+  font-family:'Young Serif',serif;font-size:1.7rem;
+  padding:12px 16px;width:100%;
+  color-scheme:dark;
+}
+input[type="time"]:focus{outline:2px solid var(--lune);outline-offset:2px;border-color:transparent}
+.btn-maintenant{
+  border:1px solid #2A3560;background:transparent;color:var(--pale);
+  font-family:inherit;font-size:.8rem;font-weight:500;
+  padding:10px 14px;border-radius:12px;cursor:pointer;white-space:nowrap;
+}
+.btn-maintenant:active{background:var(--ardoise-2)}
+
+/* latence */
+.latence{display:flex;align-items:center;justify-content:space-between;margin-top:16px;gap:12px}
+.latence span{font-size:.8rem;color:var(--pale)}
+.latence .val{font-weight:600;color:var(--lueur);font-size:.85rem;min-width:52px;text-align:right}
+input[type="range"]{
+  flex:1;appearance:none;-webkit-appearance:none;height:4px;border-radius:2px;
+  background:#2A3560;
+}
+input[type="range"]::-webkit-slider-thumb{
+  appearance:none;-webkit-appearance:none;width:22px;height:22px;border-radius:50%;
+  background:var(--lune);cursor:pointer;box-shadow:0 0 10px rgba(245,200,107,.5);
+}
+
+/* signature : la vague de sommeil */
+.vague{
+  background:var(--ardoise);border-radius:var(--r);
+  padding:18px 16px 10px;margin-bottom:14px;
+}
+.vague-titre{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--pale);margin-bottom:4px;font-weight:500}
+.vague svg{width:100%;height:auto;display:block}
+
+/* résultats */
+.resultats{display:flex;flex-direction:column;gap:10px}
+.carte{
+  display:flex;align-items:center;gap:16px;
+  background:var(--ardoise);border-radius:var(--r);
+  padding:16px 18px;border:1px solid transparent;
+  animation:apparait .4s ease both;
+}
+@keyframes apparait{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.carte:nth-child(2){animation-delay:.05s}.carte:nth-child(3){animation-delay:.1s}
+.carte:nth-child(4){animation-delay:.15s}.carte:nth-child(5){animation-delay:.2s}
+.carte:nth-child(6){animation-delay:.25s}
+.carte.ideal{border-color:rgba(245,200,107,.45);background:linear-gradient(135deg,var(--ardoise-2),var(--ardoise))}
+.carte .heure{
+  font-family:'Young Serif',serif;font-size:1.6rem;color:var(--lueur);
+  min-width:96px;
+}
+.carte.ideal .heure{color:var(--lune)}
+.carte .detail{flex:1}
+.carte .cycles{font-size:.85rem;font-weight:600;color:var(--lueur)}
+.carte .duree{font-size:.78rem;color:var(--pale);margin-top:2px}
+.badge{
+  font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;font-weight:600;
+  color:var(--nuit);background:var(--lune);border-radius:99px;padding:4px 10px;
+}
+.badge.ok{background:var(--vert)}
+.note{font-size:.75rem;color:var(--pale);line-height:1.5;margin-top:20px;opacity:.8}
+@media (prefers-reduced-motion:reduce){.carte{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="eyebrow">Cycles de 90 minutes</div>
+  <h1>Se réveiller <em>au sommet</em> de la vague</h1>
+  <p class="sub">Un cycle complet dure ~90 min. Le sommeil profond est au creux ; le réveil est facile au sommet, en sommeil léger.</p>
+</header>
+
+<div class="mode" role="tablist">
+  <button id="modeCoucher" class="actif" onclick="changerMode('coucher')">Je me couche à…</button>
+  <button id="modeLever" onclick="changerMode('lever')">Je dois me lever à…</button>
+</div>
+
+<div class="saisie">
+  <label id="labelHeure" for="heure">Heure de coucher</label>
+  <div class="ligne-heure">
+    <input type="time" id="heure" value="23:00" onchange="calculer()">
+    <button class="btn-maintenant" onclick="maintenant()">Maintenant</button>
+  </div>
+  <div class="latence">
+    <span>Temps d'endormissement</span>
+    <input type="range" id="latence" min="0" max="45" step="5" value="15" oninput="calculer()">
+    <span class="val" id="latenceVal">15 min</span>
+  </div>
+</div>
+
+<div class="vague">
+  <div class="vague-titre">Une nuit vue en coupe</div>
+  <svg viewBox="0 0 400 90" aria-hidden="true">
+    <defs>
+      <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#8FA3D9" stop-opacity=".9"/>
+        <stop offset="1" stop-color="#8FA3D9" stop-opacity=".15"/>
+      </linearGradient>
+    </defs>
+    <path d="M10,20 Q32,20 43,75 Q54,90 65,75 Q76,20 98,20 Q120,20 131,72 Q142,87 153,72 Q164,20 186,20 Q208,20 219,70 Q230,85 241,70 Q252,20 274,20 Q296,20 307,66 Q318,80 329,66 Q340,20 362,20 Q380,20 390,20"
+      fill="none" stroke="url(#g)" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="98" cy="20" r="4" fill="#F5C86B"/>
+    <circle cx="186" cy="20" r="4" fill="#F5C86B"/>
+    <circle cx="274" cy="20" r="4" fill="#F5C86B"/>
+    <circle cx="362" cy="20" r="4" fill="#F5C86B"/>
+    <text x="54" y="86" fill="#8FA3D9" font-size="8" font-family="Instrument Sans" opacity=".7">profond</text>
+    <text x="348" y="12" fill="#F5C86B" font-size="8" font-family="Instrument Sans">réveil léger ✦</text>
+  </svg>
+</div>
+
+<div class="resultats" id="resultats"></div>
+
+<p class="note">Basé sur des cycles moyens de 90 min — la durée réelle varie de 80 à 110 min selon les personnes. 5 cycles (7 h 30) conviennent à la plupart des adultes. Astuce iOS : ouvre cette page dans Safari → bouton Partager → « Sur l'écran d'accueil ».</p>
+</main>
+
+<script>
+let mode = 'coucher';
+const CYCLE = 90;
+
+function changerMode(m){
+  mode = m;
+  document.getElementById('modeCoucher').classList.toggle('actif', m==='coucher');
+  document.getElementById('modeLever').classList.toggle('actif', m==='lever');
+  document.getElementById('labelHeure').textContent = m==='coucher' ? 'Heure de coucher' : 'Heure de réveil souhaitée';
+  calculer();
+}
+
+function maintenant(){
+  const d = new Date();
+  document.getElementById('heure').value =
+    String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+  calculer();
+}
+
+function fmt(mins){
+  mins = ((mins % 1440) + 1440) % 1440;
+  const h = Math.floor(mins/60), m = mins % 60;
+  return String(h).padStart(2,'0') + 'h' + String(m).padStart(2,'0');
+}
+function fmtDuree(mins){
+  const h = Math.floor(mins/60), m = mins % 60;
+  return m ? h + ' h ' + String(m).padStart(2,'0') : h + ' h';
+}
+
+function calculer(){
+  const val = document.getElementById('heure').value;
+  if(!val) return;
+  const [h,m] = val.split(':').map(Number);
+  const base = h*60 + m;
+  const latence = Number(document.getElementById('latence').value);
+  document.getElementById('latenceVal').textContent = latence + ' min';
+
+  const zone = document.getElementById('resultats');
+  zone.innerHTML = '';
+
+  for(let c = 6; c >= 1; c--){
+    const sommeil = c * CYCLE;
+    let heure, texte;
+    if(mode === 'coucher'){
+      heure = base + latence + sommeil;
+      texte = 'Réveil à';
+    } else {
+      heure = base - latence - sommeil;
+      texte = 'Coucher à';
+    }
+    const ideal = (c === 5);
+    const bien = (c === 4 || c === 6);
+    const carte = document.createElement('div');
+    carte.className = 'carte' + (ideal ? ' ideal' : '');
+    carte.innerHTML =
+      '<div class="heure">' + fmt(heure) + '</div>' +
+      '<div class="detail">' +
+        '<div class="cycles">' + c + ' cycle' + (c>1?'s':'') + '</div>' +
+        '<div class="duree">' + fmtDuree(sommeil) + ' de sommeil</div>' +
+      '</div>' +
+      (ideal ? '<span class="badge">Idéal</span>' : (bien ? '<span class="badge ok">Bien</span>' : ''));
+    zone.appendChild(carte);
+  }
+}
+calculer();
+</script>
+</body>
+</html>
